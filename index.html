@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pensamiento Computacional — Ordená los pasos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface2: #EEECEA;
+    --border: #D8D5CF;
+    --text: #1A1916;
+    --text-muted: #7A7870;
+    --accent: #2D5BE3;
+    --accent-light: #EEF2FD;
+    --green: #1A7A4A;
+    --green-light: #E6F4ED;
+    --red: #C0392B;
+    --red-light: #FDECEA;
+    --yellow: #B45309;
+    --yellow-light: #FEF3C7;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-drag: 0 8px 32px rgba(0,0,0,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* ---- LAYOUT ---- */
+  .screen { display: none; min-height: 100vh; padding: 32px 20px 60px; max-width: 760px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* ---- HEADER ---- */
+  .app-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 36px;
+  }
+  .app-logo {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--accent); display: grid; place-items: center;
+  }
+  .app-logo svg { width: 20px; height: 20px; }
+  .app-title { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; color: var(--text-muted); }
+
+  /* ---- SECTION TITLE ---- */
+  .section-title {
+    font-size: 22px; font-weight: 600; letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .section-sub {
+    font-size: 14px; color: var(--text-muted); margin-bottom: 28px;
+  }
+
+  /* ---- CARD ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 16px;
+  }
+
+  /* ---- INPUTS ---- */
+  .input-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  input[type="text"] {
+    flex: 1; min-width: 160px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit; font-size: 15px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); background: #fff; }
+  input[type="text"]::placeholder { color: var(--text-muted); }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    padding: 11px 20px;
+    border-radius: var(--radius);
+    border: none; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 500;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+  }
+  .btn-primary:hover { background: #1d46c4; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger {
+    background: var(--red-light); color: var(--red);
+    border: 1.5px solid #f5c6c2;
+    padding: 7px 12px; font-size: 13px;
+  }
+  .btn-danger:hover { background: #fad5d3; }
+  .btn-big {
+    width: 100%; padding: 16px 24px;
+    font-size: 17px; font-weight: 600;
+    border-radius: var(--radius-lg);
+    letter-spacing: -0.3px;
+    margin-top: 8px;
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ---- TAG LIST (participants) ---- */
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+  .tag {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--accent-light); color: var(--accent);
+    border-radius: 99px; padding: 5px 12px 5px 14px;
+    font-size: 14px; font-weight: 500;
+  }
+  .tag-remove {
+    cursor: pointer; color: var(--accent); opacity: 0.6;
+    font-size: 16px; line-height: 1;
+    transition: opacity 0.1s;
+  }
+  .tag-remove:hover { opacity: 1; }
+
+  /* ---- STEP LIST (config) ---- */
+  .step-list { list-style: none; }
+  .step-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--surface2);
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--text-muted); min-width: 20px;
+  }
+  .step-text { flex: 1; font-size: 15px; }
+  .empty-msg { color: var(--text-muted); font-size: 14px; padding: 8px 0; }
+
+  /* ============================
+     GAME SCREEN
+  ============================= */
+
+  /* Exercise title */
+  .exercise-title-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .exercise-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); }
+  .exercise-name { font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
+
+  /* Participant draw */
+  .draw-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .draw-name {
+    font-size: 36px; font-weight: 600; letter-spacing: -1px;
+    color: var(--accent); min-height: 48px; margin: 16px 0 20px;
+    transition: all 0.3s;
+  }
+  .draw-placeholder { color: var(--border); font-style: italic; font-size: 20px; }
+
+  /* Game columns */
+  .game-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 580px) {
+    .game-columns { grid-template-columns: 1fr; }
+  }
+
+  .col-header {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  /* Step cards (draggable) */
+  .step-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    cursor: grab;
+    font-size: 15px; font-weight: 500;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+    user-select: none;
+    position: relative;
+  }
+  .step-card:hover { box-shadow: var(--shadow-drag); transform: translateY(-2px); border-color: var(--accent); }
+  .step-card.dragging { opacity: 0.4; cursor: grabbing; }
+  .step-card.drag-over { border-color: var(--accent); background: var(--accent-light); }
+
+  /* Drop zone */
+  .drop-zone {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    min-height: 200px;
+    box-shadow: var(--shadow);
+  }
+  .drop-slot {
+    display: flex; align-items: center; gap: 10px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    min-height: 48px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .drop-slot.drag-over { background: var(--accent-light); border-color: var(--accent); }
+  .slot-num {
+    font-family: 'DM Mono', monospace; font-size: 13px;
+    color: var(--text-muted); min-width: 18px;
+  }
+  .slot-content { flex: 1; font-size: 15px; font-weight: 500; color: var(--text); }
+  .slot-remove {
+    cursor: pointer; color: var(--text-muted); font-size: 18px; line-height: 1;
+    padding: 2px 4px; border-radius: 4px;
+    transition: color 0.1s, background 0.1s;
+  }
+  .slot-remove:hover { color: var(--red); background: var(--red-light); }
+
+  /* Action bar */
+  .action-bar {
+    display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;
+  }
+
+  /* ============================
+     RESULT SCREEN
+  ============================= */
+  .result-header {
+    text-align: center; margin-bottom: 32px;
+  }
+  .result-score {
+    font-size: 52px; font-weight: 600; letter-spacing: -2px;
+    color: var(--accent);
+  }
+  .result-label { font-size: 16px; color: var(--text-muted); margin-top: 4px; }
+
+  .result-list { list-style: none; }
+  .result-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px; margin-bottom: 8px;
+    border-radius: var(--radius);
+    font-size: 15px; font-weight: 500;
+  }
+  .result-item.correct { background: var(--green-light); color: var(--green); border: 1px solid #b2ddc8; }
+  .result-item.incorrect { background: var(--red-light); color: var(--red); border: 1px solid #f5c6c2; }
+  .result-item .ri-num { font-family: 'DM Mono', monospace; font-size: 13px; opacity: 0.7; min-width: 22px; }
+  .result-icon { font-size: 18px; }
+
+  .correct-order-section { margin-top: 32px; }
+  .correct-order-section .card-title { margin-bottom: 12px; }
+  .correct-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 7px; font-size: 15px;
+  }
+  .ci-num { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text-muted); min-width: 22px; }
+
+  /* ---- Utility ---- */
+  .mt-16 { margin-top: 16px; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .badge {
+    display: inline-flex; align-items: center;
+    background: var(--yellow-light); color: var(--yellow);
+    border-radius: 99px; padding: 3px 10px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+    margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================== SCREEN 1: CONFIG ======================== -->
+<div class="screen active" id="screen-config">
+  <div class="app-header">
+    <div class="app-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <polyline points="9 11 12 14 22 4"/>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+    </div>
+    <span class="app-title">Pensamiento Computacional</span>
+  </div>
+
+  <div class="section-title">Configuración de la actividad</div>
+  <p class="section-sub">Cargá los datos antes de comenzar la clase.</p>
+
+  <!-- PARTICIPANTS -->
+  <div class="card">
+    <div class="card-title">Participantes</div>
+    <div class="input-row">
+      <input type="text" id="input-participant" placeholder="Nombre del participante..." maxlength="40">
+      <button class="btn btn-primary" onclick="addParticipant()">Agregar</button>
+    </div>
+    <div class="tag-list" id="participant-list">
+      <span class="empty-msg" id="empty-participants">Aún no hay participantes.</span>
+    </div>
+  </div>
+
+  <!-- EXERCISE -->
+  <div class="card">
+    <div class="card-title">Ejercicio</div>
+    <div class="input-row" style="margin-bottom:20px">
+      <input type="text" id="input-exercise-title" placeholder="Título del ejercicio, ej: Lavarse los dientes" maxlength="80">
+    </div>
+
+    <div class="card-title">Pasos del ejercicio <span class="badge" id="step-count-badge">0 pasos</span></div>
+    <div class="input-row">
+      <input type="text" id="input-step" placeholder="Escribí un paso..." maxlength="100">
+      <button class="btn btn-primary" onclick="addStep()">Agregar paso</button>
+    </div>
+    <ul class="step-list" id="step-list">
+      <li class="empty-msg" id="empty-steps">Aún no hay pasos.</li>
+    </ul>
+  </div>
+
+  <button class="btn btn-primary btn-big" onclick="startGame()">▶ Comenzar actividad</button>
+</div>
+
+<!-- ======================== SCREEN 2: GAME ======================== -->
+<div class="screen" id="screen-game">
+
+  <div class="exercise-title-bar">
+    <div>
+      <div class="exercise-label">Ejercicio</div>
+      <div class="exercise-name" id="game-title">—</div>
+    </div>
+    <button class="btn btn-secondary" style="margin-left:auto;font-size:13px;padding:8px 14px" onclick="goConfig()">← Configuración</button>
+  </div>
+
+  <!-- DRAW PARTICIPANT -->
+  <div class="draw-card">
+    <div class="card-title">Turno de...</div>
+    <div class="draw-name" id="draw-name"><span class="draw-placeholder">—</span></div>
+    <button class="btn btn-primary btn-big" style="max-width:280px;margin:0 auto" onclick="drawParticipant()">🎲 Sortear participante</button>
+  </div>
+
+  <!-- COLUMNS -->
+  <div class="game-columns">
+    <!-- Available steps -->
+    <div>
+      <div class="col-header">Pasos disponibles</div>
+      <div id="available-steps"></div>
+    </div>
+
+    <!-- Drop zone -->
+    <div>
+      <div class="col-header">Orden construido</div>
+      <div class="drop-zone" id="drop-zone"></div>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn btn-secondary" onclick="resetGame()">↺ Reiniciar orden</button>
+    <button class="btn btn-primary" onclick="goResult()">✓ Corregir ejercicio</button>
+  </div>
+</div>
+
+<!-- ======================== SCREEN 3: RESULT ======================== -->
+<div class="screen" id="screen-result">
+
+  <div class="app-header">
+    <div class="app-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+    </div>
+    <span class="app-title">Resultado del ejercicio</span>
+  </div>
+
+  <div class="result-header">
+    <div class="result-score" id="result-score">—</div>
+    <div class="result-label" id="result-label">pasos correctos</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Orden ingresado</div>
+    <ul class="result-list" id="result-list"></ul>
+  </div>
+
+  <div class="card correct-order-section">
+    <div class="card-title">Orden correcto</div>
+    <div id="correct-order-list"></div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn btn-secondary" onclick="goGame()">← Volver al ejercicio</button>
+    <button class="btn btn-primary" onclick="goConfig()">+ Nueva actividad</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+let participants = [];
+let steps = [];          // correct order
+let shuffledSteps = [];  // available (source)
+let builtOrder = [];     // what user constructed
+
+// ============================================================
+//  CONFIG SCREEN
+// ============================================================
+function addParticipant() {
+  const inp = document.getElementById('input-participant');
+  const name = inp.value.trim();
+  if (!name) return;
+  participants.push(name);
+  inp.value = '';
+  renderParticipants();
+}
+
+function removeParticipant(idx) {
+  participants.splice(idx, 1);
+  renderParticipants();
+}
+
+function renderParticipants() {
+  const list = document.getElementById('participant-list');
+  const empty = document.getElementById('empty-participants');
+  if (participants.length === 0) {
+    list.innerHTML = '';
+    list.appendChild(empty);
+    empty.style.display = '';
+    return;
+  }
+  list.innerHTML = participants.map((p, i) =>
+    `<span class="tag">${p}<span class="tag-remove" onclick="removeParticipant(${i})">×</span></span>`
+  ).join('');
+}
+
+function addStep() {
+  const inp = document.getElementById('input-step');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  steps.push(txt);
+  inp.value = '';
+  renderSteps();
+}
+
+function removeStep(idx) {
+  steps.splice(idx, 1);
+  renderSteps();
+}
+
+function renderSteps() {
+  const list = document.getElementById('step-list');
+  const badge = document.getElementById('step-count-badge');
+  badge.textContent = steps.length + (steps.length === 1 ? ' paso' : ' pasos');
+  if (steps.length === 0) {
+    list.innerHTML = '<li class="empty-msg" id="empty-steps">Aún no hay pasos.</li>';
+    return;
+  }
+  list.innerHTML = steps.map((s, i) =>
+    `<li class="step-item">
+      <span class="step-num">${i+1}.</span>
+      <span class="step-text">${s}</span>
+      <button class="btn btn-danger" onclick="removeStep(${i})">Eliminar</button>
+    </li>`
+  ).join('');
+}
+
+function startGame() {
+  const title = document.getElementById('input-exercise-title').value.trim();
+  if (!title) { alert('Por favor escribí el título del ejercicio.'); return; }
+  if (steps.length < 2) { alert('Agregá al menos 2 pasos para continuar.'); return; }
+
+  // shuffle
+  shuffledSteps = [...steps].map((t, i) => ({ id: i, text: t }));
+  for (let i = shuffledSteps.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledSteps[i], shuffledSteps[j]] = [shuffledSteps[j], shuffledSteps[i]];
+  }
+  builtOrder = [];
+
+  document.getElementById('game-title').textContent = title;
+  document.getElementById('draw-name').innerHTML = '<span class="draw-placeholder">—</span>';
+
+  renderAvailable();
+  renderDropZone();
+  showScreen('screen-game');
+}
+
+function goConfig() {
+  showScreen('screen-config');
+}
+
+// ============================================================
+//  GAME SCREEN
+// ============================================================
+function drawParticipant() {
+  if (participants.length === 0) {
+    document.getElementById('draw-name').textContent = '(sin participantes)';
+    return;
+  }
+  const name = participants[Math.floor(Math.random() * participants.length)];
+  const el = document.getElementById('draw-name');
+  // small animation
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(8px)';
+  setTimeout(() => {
+    el.textContent = name;
+    el.style.transition = 'all 0.25s';
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  }, 180);
+}
+
+function renderAvailable() {
+  const cont = document.getElementById('available-steps');
+  const usedIds = builtOrder.map(s => s.id);
+  const remaining = shuffledSteps.filter(s => !usedIds.includes(s.id));
+
+  if (remaining.length === 0) {
+    cont.innerHTML = '<p class="empty-msg" style="text-align:center;padding:20px">Todos los pasos fueron colocados.</p>';
+    return;
+  }
+
+  cont.innerHTML = remaining.map(s =>
+    `<div class="step-card" draggable="true"
+          id="card-${s.id}"
+          data-id="${s.id}"
+          ondragstart="onDragStart(event)"
+          ondragend="onDragEnd(event)"
+          onclick="clickAddToZone(${s.id})">
+      ${s.text}
+    </div>`
+  ).join('');
+}
+
+function renderDropZone() {
+  const zone = document.getElementById('drop-zone');
+  let html = '';
+  // Filled slots
+  builtOrder.forEach((s, i) => {
+    html += `<div class="drop-slot" data-slot="${i}"
+                  ondragover="onDragOver(event)"
+                  ondragleave="onDragLeave(event)"
+                  ondrop="onDropOnSlot(event, ${i})">
+      <span class="slot-num">${i+1}.</span>
+      <span class="slot-content">${s.text}</span>
+      <span class="slot-remove" onclick="removeFromZone(${i})" title="Quitar">×</span>
+    </div>`;
+  });
+  // Empty next slot
+  const next = builtOrder.length;
+  if (next < steps.length) {
+    html += `<div class="drop-slot" data-slot="${next}" style="border-style:dashed"
+                  ondragover="onDragOver(event)"
+                  ondragleave="onDragLeave(event)"
+                  ondrop="onDropOnSlot(event, ${next})">
+      <span class="slot-num">${next+1}.</span>
+      <span class="slot-content" style="color:var(--text-muted);font-style:italic;font-weight:400">Arrastrá o hacé clic en un paso...</span>
+    </div>`;
+  }
+  zone.innerHTML = html;
+}
+
+function clickAddToZone(id) {
+  const step = shuffledSteps.find(s => s.id === id);
+  if (!step) return;
+  if (builtOrder.length >= steps.length) return;
+  builtOrder.push(step);
+  renderAvailable();
+  renderDropZone();
+}
+
+function removeFromZone(idx) {
+  builtOrder.splice(idx, 1);
+  renderAvailable();
+  renderDropZone();
+}
+
+function resetGame() {
+  builtOrder = [];
+  renderAvailable();
+  renderDropZone();
+}
+
+// ---- DRAG & DROP ----
+let dragId = null;
+
+function onDragStart(e) {
+  dragId = parseInt(e.currentTarget.dataset.id);
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function onDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+}
+
+function onDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function onDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function onDropOnSlot(e, slotIdx) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragId === null) return;
+
+  const step = shuffledSteps.find(s => s.id === dragId);
+  if (!step) return;
+
+  // Remove if already in zone
+  const existingIdx = builtOrder.findIndex(s => s.id === dragId);
+  if (existingIdx !== -1) builtOrder.splice(existingIdx, 1);
+
+  // Insert at slot
+  if (slotIdx >= builtOrder.length) {
+    builtOrder.push(step);
+  } else {
+    builtOrder.splice(slotIdx, 0, step);
+    if (builtOrder.length > steps.length) builtOrder.pop();
+  }
+
+  dragId = null;
+  renderAvailable();
+  renderDropZone();
+}
+
+// ============================================================
+//  RESULT SCREEN
+// ============================================================
+function goResult() {
+  if (builtOrder.length < steps.length) {
+    if (!confirm(`Faltan ${steps.length - builtOrder.length} paso(s) por colocar. ¿Corregir de todas formas?`)) return;
+  }
+
+  let correct = 0;
+  const resultList = document.getElementById('result-list');
+  const correctList = document.getElementById('correct-order-list');
+
+  let resultHTML = '';
+  builtOrder.forEach((s, i) => {
+    const isCorrect = steps[i] === s.text;
+    if (isCorrect) correct++;
+    const cls = isCorrect ? 'correct' : 'incorrect';
+    const icon = isCorrect ? '✓' : '✗';
+    resultHTML += `<li class="result-item ${cls}">
+      <span class="ri-num">${i+1}.</span>
+      <span class="result-icon">${icon}</span>
+      <span>${s.text}</span>
+    </li>`;
+  });
+  // missing steps
+  for (let i = builtOrder.length; i < steps.length; i++) {
+    resultHTML += `<li class="result-item incorrect">
+      <span class="ri-num">${i+1}.</span>
+      <span class="result-icon">—</span>
+      <span style="font-style:italic;opacity:0.7">Sin respuesta</span>
+    </li>`;
+  }
+
+  resultList.innerHTML = resultHTML;
+
+  correctList.innerHTML = steps.map((s, i) =>
+    `<div class="correct-item">
+      <span class="ci-num">${i+1}.</span>
+      <span>${s}</span>
+    </div>`
+  ).join('');
+
+  document.getElementById('result-score').textContent = `${correct} / ${steps.length}`;
+  document.getElementById('result-label').textContent = `pasos en el orden correcto`;
+
+  showScreen('screen-result');
+}
+
+function goGame() {
+  showScreen('screen-game');
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// Enter key support
+document.getElementById('input-participant').addEventListener('keydown', e => { if (e.key === 'Enter') addParticipant(); });
+document.getElementById('input-step').addEventListener('keydown', e => { if (e.key === 'Enter') addStep(); });
+</script>
+</body>
+</html>
